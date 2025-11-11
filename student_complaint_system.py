@@ -1395,9 +1395,32 @@ School Administration
                 else:
                     messagebox.showerror("Error", message)
             
-            ttk.Button(container, text="Update Complaint",
+            # Buttons frame for Update and Delete
+            buttons_frame = tk.Frame(container, bg='white')
+            buttons_frame.pack(pady=10)
+            
+            ttk.Button(buttons_frame, text="Update Complaint",
                       style='Success.TButton',
-                      command=update_complaint).pack(pady=10)
+                      command=update_complaint).pack(side=tk.LEFT, padx=5)
+            
+            # Delete button for staff
+            def delete_this_complaint():
+                if messagebox.askyesno("Confirm Delete", 
+                                      f"Are you sure you want to delete complaint #{complaint_id}?\n\nThis action cannot be undone."):
+                    success, message = self.db.delete_complaint(complaint_id)
+                    
+                    if success:
+                        messagebox.showinfo("Success", message)
+                        detail_window.destroy()
+                        
+                        if refresh_callback:
+                            refresh_callback()
+                    else:
+                        messagebox.showerror("Error", message)
+            
+            ttk.Button(buttons_frame, text="Delete Complaint",
+                      style='Danger.TButton',
+                      command=delete_this_complaint).pack(side=tk.LEFT, padx=5)
         else:
             # Read-only response for student
             response_text = scrolledtext.ScrolledText(container, width=70, height=5,
